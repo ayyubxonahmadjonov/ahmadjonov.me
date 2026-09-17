@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Mail, Phone, MapPin, Briefcase, GraduationCap,
   Code2, MessageCircle, Linkedin, Instagram, Github,
-  BookOpen, Smartphone, Calendar, Download, Copy, Check, Globe, X,
+  CreditCard, Rocket, Smartphone, Calendar, Download, Copy, Check, Globe, X,
 } from 'lucide-react';
 import profileImage from "../assets/profile_image.jpg";
 import tiinImg from "../assets/tiin.png";
@@ -276,21 +276,24 @@ export default function App() {
     });
   };
 
-  const skillColors = [ACCENT, '#60a5fa', '#22c55e', PURPLE, '#ec4899', ACCENT, '#60a5fa'];
+  const skillColors = [ACCENT, '#60a5fa', '#22c55e', PURPLE, '#ec4899', ACCENT, '#60a5fa', '#34d399', PURPLE];
   const skillItems = [
-    ['Flutter', 'Dart', 'Clean Architecture', 'Responsive UI'],
-    ['BLoC', 'Cubit', 'Provider'],
-    ['Firebase', 'REST API', 'WebSocket', 'SQLite', 'Hive', 'Shared Prefs'],
-    ['Claude Code', 'ChatGPT', 'Prompt Engineering', 'AI Pair Programming'],
-    ['Figma', 'UI/UX', 'Git'],
-    ['Google Play', 'App Store'],
-    ['Uzbek (Native)', 'English (IELTS 6.0)'],
+    ['Flutter', 'Dart', 'Android', 'iOS', 'Windows Desktop'],
+    ['BLoC', 'Cubit', 'Provider', 'GetX'],
+    ['Clean Architecture', 'SOLID', 'MVVM', 'MVC'],
+    ['REST API', 'WebSocket', 'Firebase Auth', 'Firestore', 'Push Notifications'],
+    ['Payme', 'Click', 'Uzum', 'tasnif.soliq.uz', 'OFD', 'Google Maps API'],
+    ['Hive', 'SQLite', 'Shared Preferences'],
+    ['Git', 'GitHub Actions', 'GitLab', 'Inno Setup', 'Play Console', 'App Store Connect', 'TestFlight'],
+    ['Figma → Flutter', 'Responsive UI', 'Tablet layouts'],
+    ['Uzbek (Native)', 'English — IELTS 6.0 (B2)'],
   ];
   const skillGroups = t.skillCategories.map((category, i) => ({ category, color: skillColors[i], items: skillItems[i] }));
 
   const techStack = [
-    'Flutter', 'Dart', 'Firebase', 'BLoC', 'REST API',
-    'WebSocket', 'Figma', 'Git', 'SQLite', 'Hive',
+    'Flutter', 'Dart', 'Windows Desktop', 'BLoC', 'Clean Architecture',
+    'REST API', 'WebSocket', 'Firebase', 'Hive', 'SQLite',
+    'GitHub Actions', 'Inno Setup', 'Figma', 'Git',
     'Google Play', 'App Store',
   ];
 
@@ -318,9 +321,9 @@ export default function App() {
 
   const serviceMeta = [
     { Icon: Smartphone, color: ACCENT },
-    { Icon: Code2, color: '#60a5fa' },
-    { Icon: BookOpen, color: '#34d399' },
-    { Icon: Briefcase, color: PURPLE },
+    { Icon: CreditCard, color: '#60a5fa' },
+    { Icon: Code2, color: '#34d399' },
+    { Icon: Rocket, color: PURPLE },
   ];
   const serviceCards = serviceMeta.map((s, i) => ({ ...s, title: t.doing.cards[i].title, desc: t.doing.cards[i].desc }));
 
@@ -726,41 +729,30 @@ export default function App() {
                       <div style={{ position: 'relative', paddingLeft: '28px' }}>
                         <div style={{ position: 'absolute', left: '6px', top: '8px', bottom: '8px', width: '2px', background: `linear-gradient(to bottom, ${ACCENT}, ${PURPLE})` }} />
 
-                        <div style={{ position: 'relative', marginBottom: '32px' }}>
-                          <div style={{ position: 'absolute', left: '-23px', top: '5px', width: '14px', height: '14px', borderRadius: '50%', backgroundColor: ACCENT, boxShadow: `0 0 12px ${ACCENT}70` }} />
-                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                            <h3 style={{ fontWeight: 700, color: '#fff', fontSize: isMobile ? '15px' : '17px' }}>{t.resume.jobs[0].title}</h3>
-                            <span style={{ fontSize: '12px', color: ACCENT, backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', padding: '3px 10px', borderRadius: '6px', whiteSpace: 'nowrap', fontWeight: 500 }}>
-                              {t.resume.jobs[0].period}
-                            </span>
-                          </div>
-                          <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '10px' }}>{t.resume.jobs[0].place}</p>
-                          <ul style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            {t.resume.jobs[0].bullets.map(item => (
-                              <li key={item} style={{ display: 'flex', gap: '8px', fontSize: '13px', color: '#d1d5db' }}>
-                                <span style={{ color: ACCENT, flexShrink: 0, marginTop: '1px' }}>▸</span><span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div style={{ position: 'relative' }}>
-                          <div style={{ position: 'absolute', left: '-23px', top: '5px', width: '14px', height: '14px', borderRadius: '50%', backgroundColor: PURPLE, boxShadow: `0 0 12px ${PURPLE}70` }} />
-                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                            <h3 style={{ fontWeight: 700, color: '#fff', fontSize: isMobile ? '15px' : '17px' }}>{t.resume.jobs[1].title}</h3>
-                            <span style={{ fontSize: '12px', color: PURPLE, backgroundColor: 'rgba(168,85,247,0.1)', border: '1px solid rgba(168,85,247,0.2)', padding: '3px 10px', borderRadius: '6px', whiteSpace: 'nowrap', fontWeight: 500 }}>
-                              {t.resume.jobs[1].period}
-                            </span>
-                          </div>
-                          <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '10px' }}>{t.resume.jobs[1].place}</p>
-                          <ul style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            {t.resume.jobs[1].bullets.map(item => (
-                              <li key={item} style={{ display: 'flex', gap: '8px', fontSize: '13px', color: '#d1d5db' }}>
-                                <span style={{ color: PURPLE, flexShrink: 0, marginTop: '1px' }}>▸</span><span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                        {t.resume.jobs.map((job, i) => {
+                          const dot = i % 2 === 0 ? ACCENT : PURPLE;
+                          const chipBg = i % 2 === 0 ? 'rgba(245,158,11,0.1)' : 'rgba(168,85,247,0.1)';
+                          const chipBorder = i % 2 === 0 ? '1px solid rgba(245,158,11,0.2)' : '1px solid rgba(168,85,247,0.2)';
+                          return (
+                            <div key={job.title + job.period} style={{ position: 'relative', marginBottom: i < t.resume.jobs.length - 1 ? '32px' : 0 }}>
+                              <div style={{ position: 'absolute', left: '-23px', top: '5px', width: '14px', height: '14px', borderRadius: '50%', backgroundColor: dot, boxShadow: `0 0 12px ${dot}70` }} />
+                              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                                <h3 style={{ fontWeight: 700, color: '#fff', fontSize: isMobile ? '15px' : '17px' }}>{job.title}</h3>
+                                <span style={{ fontSize: '12px', color: dot, backgroundColor: chipBg, border: chipBorder, padding: '3px 10px', borderRadius: '6px', whiteSpace: 'nowrap', fontWeight: 500 }}>
+                                  {job.period}
+                                </span>
+                              </div>
+                              <p style={{ fontSize: '13px', color: '#9ca3af', marginBottom: '10px' }}>{job.place}</p>
+                              <ul style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                {job.bullets.map(item => (
+                                  <li key={item} style={{ display: 'flex', gap: '8px', fontSize: '13px', color: '#d1d5db' }}>
+                                    <span style={{ color: dot, flexShrink: 0, marginTop: '1px' }}>▸</span><span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })}
                       </div>
                     </section>
 
