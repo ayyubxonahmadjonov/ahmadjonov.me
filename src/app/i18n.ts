@@ -12,15 +12,16 @@ type JobText = { title: string; period: string; place: string; bullets: string[]
 type EduText = { name: string; sub: string; period: string; extra?: string };
 
 export interface Translation {
-  nav: { about: string; resume: string; portfolio: string; contact: string };
+  nav: { about: string; resume: string; portfolio: string; travel: string; contact: string };
   role: string;
   available: string;
   atCompany: string;
-  info: { email: string; phone: string; birthday: string; location: string };
-  birthdayValue: string;
+  info: { email: string; location: string };
   locationValue: string;
   copy: string;
   about: { title: string; intro: string };
+  founder: { section: string; badge: string; desc: string; points: string[]; website: string };
+  travel: { title: string; teaserTitle: string; text: string; placesTitle: string; galleryTitle: string; seeAll: string; follow: string };
   stats: { years: string; apps: string; downloads: string; projects: string };
   doing: { title: string; cards: CardText[] };
   techStackTitle: string;
@@ -35,17 +36,32 @@ export interface Translation {
 
 export const translations: Record<Lang, Translation> = {
   en: {
-    nav: { about: 'About', resume: 'Resume', portfolio: 'Portfolio', contact: 'Contact' },
-    role: 'Flutter Developer',
+    nav: { about: 'About', resume: 'Resume', portfolio: 'Portfolio', travel: 'Travel', contact: 'Contact' },
+    role: 'Founder · Flutter Developer',
     available: 'Available',
-    atCompany: '@ Invan Soft, Tashkent',
-    info: { email: 'EMAIL', phone: 'PHONE', birthday: 'BIRTHDAY', location: 'LOCATION' },
-    birthdayValue: '[removed]',
+    atCompany: '@ CarInfo Pro · Invan Soft',
+    info: { email: 'EMAIL', location: 'LOCATION' },
     locationValue: 'Fergana, Uzbekistan',
     copy: 'Copy',
     about: {
       title: 'About Me',
-      intro: 'Flutter developer at Invan Soft, building retail and fintech products used every day across Uzbekistan — a POS system running on 100+ terminals in 20+ retail stores and a loyalty app with 40,000+ downloads. I ship one codebase to Android, iOS and Windows using Clean Architecture and BLoC, and I work on the hard parts: payment gateways, tax (OFD / soliq.uz) integration, local data storage and release automation. 10+ apps published on Google Play and the App Store.',
+      intro: "I'm the founder of CarInfo Pro — a QR-based contact system for car owners in Uzbekistan — and a Flutter developer at Invan Soft, where I build retail and fintech products used every day: a POS system on 100+ terminals in 20+ stores and a loyalty app with 40,000+ downloads. I ship one codebase to Android, iOS and Windows with Clean Architecture and BLoC, and 10+ of my apps are live on Google Play and the App Store. Outside of work you'll find me in the mountains — hiking, chasing peaks and filming every trip.",
+    },
+    founder: {
+      section: 'My Startup',
+      badge: 'Founder',
+      desc: "CarInfo Pro lets anyone reach a car's owner without swapping phone numbers. The owner puts a QR sticker on the car; whoever scans it can call, write on Telegram or chat in real time — the number stays private. I run the product end to end: the Flutter app for Android and iOS, the Django backend with real-time chat and push notifications, and the web page that opens on scan.",
+      points: ['QR sticker → private contact with the owner', 'Real-time chat & push notifications', 'Anti-radar speed-camera alerts & fines check', 'Stickers sold on Uzum Market'],
+      website: 'Website',
+    },
+    travel: {
+      title: 'Mountains & Travel',
+      teaserTitle: 'Beyond Code',
+      text: "Hiking is how I recharge. Early starts, snowy trails, waterfalls and the silence at the top — I love exploring the mountains of Uzbekistan, and I film every trip to share it on Instagram.",
+      placesTitle: "Places I've hiked",
+      galleryTitle: 'From the trail',
+      seeAll: 'See all photos',
+      follow: 'Follow my trips',
     },
     stats: { years: 'Years Exp.', apps: 'Apps Published', downloads: 'Downloads', projects: 'Projects' },
     doing: {
@@ -113,17 +129,32 @@ export const translations: Record<Lang, Translation> = {
   },
 
   ru: {
-    nav: { about: 'Обо мне', resume: 'Резюме', portfolio: 'Портфолио', contact: 'Контакты' },
-    role: 'Flutter-разработчик',
+    nav: { about: 'Обо мне', resume: 'Резюме', portfolio: 'Портфолио', travel: 'Путешествия', contact: 'Контакты' },
+    role: 'Основатель · Flutter-разработчик',
     available: 'Доступен',
-    atCompany: '@ Invan Soft, Ташкент',
-    info: { email: 'ПОЧТА', phone: 'ТЕЛЕФОН', birthday: 'ДЕНЬ РОЖДЕНИЯ', location: 'ЛОКАЦИЯ' },
-    birthdayValue: '[removed]',
+    atCompany: '@ CarInfo Pro · Invan Soft',
+    info: { email: 'ПОЧТА', location: 'ЛОКАЦИЯ' },
     locationValue: 'Фергана, Узбекистан',
     copy: 'Копировать',
     about: {
       title: 'Обо мне',
-      intro: 'Flutter-разработчик в Invan Soft. Создаю retail- и финтех-продукты, которыми пользуются каждый день по всему Узбекистану: POS-система работает на 100+ терминалах в 20+ магазинах, приложение лояльности — 40 000+ загрузок. Одна кодовая база на Android, iOS и Windows, Clean Architecture и BLoC. Занимаюсь самыми сложными частями: платёжные шлюзы, налоговая интеграция (OFD / soliq.uz), локальное хранение данных и автоматизация релизов. 10+ приложений опубликовано в Google Play и App Store.',
+      intro: 'Я основатель CarInfo Pro — системы QR-контактов для автовладельцев Узбекистана — и Flutter-разработчик в Invan Soft, где создаю retail- и финтех-продукты, которыми пользуются каждый день: POS-система на 100+ терминалах в 20+ магазинах и приложение лояльности с 40 000+ загрузок. Одна кодовая база на Android, iOS и Windows, Clean Architecture и BLoC; 10+ моих приложений опубликованы в Google Play и App Store. Вне работы я в горах — хожу в походы, покоряю вершины и снимаю каждую поездку.',
+    },
+    founder: {
+      section: 'Мой стартап',
+      badge: 'Основатель',
+      desc: 'CarInfo Pro позволяет связаться с владельцем автомобиля без обмена номерами. Владелец клеит QR-наклейку на авто; любой, кто её отсканирует, может позвонить, написать в Telegram или в чат в реальном времени — номер остаётся скрытым. Я веду продукт целиком: Flutter-приложение для Android и iOS, бэкенд на Django с чатом и push-уведомлениями и веб-страницу, которая открывается при сканировании.',
+      points: ['QR-наклейка → приватная связь с владельцем', 'Чат в реальном времени и push-уведомления', 'Антирадар и проверка штрафов', 'Наклейки продаются на Uzum Market'],
+      website: 'Сайт',
+    },
+    travel: {
+      title: 'Горы и путешествия',
+      teaserTitle: 'Вне кода',
+      text: 'Походы — мой способ перезагрузиться. Ранние подъёмы, снежные тропы, водопады и тишина на вершине — я люблю открывать горы Узбекистана и снимаю каждую поездку, чтобы поделиться ею в Instagram.',
+      placesTitle: 'Где я был',
+      galleryTitle: 'С тропы',
+      seeAll: 'Все фото',
+      follow: 'Мои походы в Instagram',
     },
     stats: { years: 'Лет опыта', apps: 'Приложений', downloads: 'Загрузок', projects: 'Проектов' },
     doing: {
@@ -191,17 +222,32 @@ export const translations: Record<Lang, Translation> = {
   },
 
   uz: {
-    nav: { about: 'Men haqimda', resume: 'Rezyume', portfolio: 'Portfolio', contact: 'Aloqa' },
-    role: 'Flutter Dasturchi',
+    nav: { about: 'Men haqimda', resume: 'Rezyume', portfolio: 'Portfolio', travel: 'Sayohat', contact: 'Aloqa' },
+    role: 'Asoschi · Flutter dasturchi',
     available: 'Bandmasman',
-    atCompany: '@ Invan Soft, Toshkent',
-    info: { email: 'EMAIL', phone: 'TELEFON', birthday: "TUG'ILGAN KUN", location: 'MANZIL' },
-    birthdayValue: '[removed]',
+    atCompany: '@ CarInfo Pro · Invan Soft',
+    info: { email: 'EMAIL', location: 'MANZIL' },
     locationValue: "Farg'ona, O'zbekiston",
     copy: 'Nusxalash',
     about: {
       title: 'Men haqimda',
-      intro: "Invan Soft'da Flutter dasturchiman. O'zbekiston bo'ylab har kuni ishlatiladigan riteyl va fintex mahsulotlarni yarataman: POS tizimi 20+ do'konda 100+ terminalda ishlaydi, sodiqlik ilovasi 40 000+ marta yuklab olingan. Bitta kod bazasidan Android, iOS va Windows'ga chiqaraman — Clean Architecture va BLoC bilan. Eng murakkab qismlar bilan ishlayman: to'lov shlyuzlari, soliq (OFD / soliq.uz) integratsiyasi, lokal ma'lumot saqlash va relizlarni avtomatlashtirish. Google Play va App Store'da 10+ ilova chop etilgan.",
+      intro: "Men CarInfo Pro asoschisiman — O'zbekistondagi avtomobil egalari uchun QR orqali aloqa tizimi. Shu bilan birga Invan Soft'da Flutter dasturchiman: har kuni ishlatiladigan riteyl va fintex mahsulotlar yarataman — 20+ do'konda 100+ terminalda ishlaydigan POS tizimi va 40 000+ marta yuklab olingan sodiqlik ilovasi. Bitta kod bazasidan Android, iOS va Windows'ga chiqaraman (Clean Architecture, BLoC); Google Play va App Store'da 10+ ilovam bor. Ishdan tashqari vaqtimni tog'larda o'tkazaman — piyoda sayohat, cho'qqilar va har bir safarni videoga olish.",
+    },
+    founder: {
+      section: 'Mening startapim',
+      badge: 'Asoschi',
+      desc: "CarInfo Pro telefon raqam almashmasdan mashina egasi bilan bog'lanish imkonini beradi. Ega mashinasiga QR stiker yopishtiradi; uni skanerlagan har kim qo'ng'iroq qilishi, Telegram'da yozishi yoki real vaqtdagi chatda gaplashishi mumkin — raqam yashirin qoladi. Mahsulotni boshidan oxirigacha o'zim olib boraman: Android va iOS uchun Flutter ilova, real vaqtdagi chat va push-bildirishnomali Django backend hamda skanerlanganda ochiladigan veb-sahifa.",
+      points: ['QR stiker → ega bilan maxfiy aloqa', 'Real vaqtdagi chat va push-bildirishnomalar', 'Antiradar va jarimalarni tekshirish', "Stikerlar Uzum Market'da sotiladi"],
+      website: 'Sayt',
+    },
+    travel: {
+      title: "Tog'lar va sayohat",
+      teaserTitle: 'Koddan tashqari',
+      text: "Piyoda sayohat — mening dam olish usulim. Erta tong, qorli so'qmoqlar, sharsharalar va cho'qqidagi sukunat — O'zbekiston tog'larini kashf qilishni yaxshi ko'raman va har bir safarni videoga olib, Instagram'da ulashaman.",
+      placesTitle: 'Borgan joylarim',
+      galleryTitle: 'Safarlardan lavhalar',
+      seeAll: 'Barcha rasmlar',
+      follow: 'Safarlarimni kuzating',
     },
     stats: { years: 'Yil tajriba', apps: 'Ilovalar', downloads: 'Yuklab olishlar', projects: 'Loyihalar' },
     doing: {

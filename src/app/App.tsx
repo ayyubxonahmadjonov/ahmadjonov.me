@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Mail, Phone, MapPin, Briefcase, GraduationCap,
+  Mail, MapPin, Briefcase, GraduationCap,
   Code2, MessageCircle, Linkedin, Instagram, Github,
-  CreditCard, Rocket, Smartphone, Calendar, Download, Copy, Check, Globe, X,
+  CreditCard, Rocket, Smartphone, Download, Copy, Check, Globe, X,
+  Mountain, ChevronLeft, ChevronRight, ArrowRight,
 } from 'lucide-react';
 import profileImage from "../assets/profile_image.jpg";
 import tiinImg from "../assets/tiin.png";
@@ -17,10 +18,132 @@ import vocabmasterImg from "../assets/vocabmaster.jpg";
 import cvPdf from "../assets/ayyubxon_ahmadjonov_cv.pdf";
 import { translations, LANGS, type Lang } from "./i18n";
 
-type TabType = 'about' | 'resume' | 'portfolio' | 'contact';
+type TabType = 'about' | 'resume' | 'portfolio' | 'travel' | 'contact';
 
 const ACCENT = '#f59e0b';
 const PURPLE = '#a855f7';
+
+// Hiking photos: every image in src/assets/travel, in file-name order (01.jpg, 02.jpg, …)
+const travelPhotos: string[] = Object.entries(
+  import.meta.glob('../assets/travel/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' }) as Record<string, string>,
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, url]) => url);
+
+const PLACES = ['Revash · 3227 m', 'Okhotnichiy · 3099 m', 'Lashkarak', 'Katta Chimyon', 'Kichik Chimyon', 'Amirsoy', "So'qoq", 'Ispay'];
+
+function PhotoGrid({ photos, isMobile, onOpen }: { photos: string[]; isMobile: boolean; onOpen: (i: number) => void }) {
+  const gap = isMobile ? 8 : 12;
+  return (
+    <div style={{ columnCount: isMobile ? 2 : 3, columnGap: `${gap}px` }}>
+      {photos.map((src, i) => (
+        <button
+          key={src}
+          onClick={() => onOpen(i)}
+          aria-label={`Photo ${i + 1}`}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(245,158,11,0.45)'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = '#252525'; }}
+          style={{
+            display: 'block', width: '100%', padding: 0, border: '1px solid #252525',
+            background: '#1e1e1e', cursor: 'zoom-in', marginBottom: `${gap}px`,
+            breakInside: 'avoid', borderRadius: '12px', overflow: 'hidden',
+            transition: 'border-color 0.2s',
+          }}
+        >
+          <img src={src} alt={`Hiking photo ${i + 1}`} loading="lazy" style={{ width: '100%', display: 'block' }} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Lightbox({ photos, index, onClose, onNav }: { photos: string[]; index: number; onClose: () => void; onNav: (i: number) => void }) {
+  const [touchX, setTouchX] = useState<number | null>(null);
+  const prev = () => onNav((index - 1 + photos.length) % photos.length);
+  const next = () => onNav((index + 1) % photos.length);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') onNav((index - 1 + photos.length) % photos.length);
+      else if (e.key === 'ArrowRight') onNav((index + 1) % photos.length);
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [index, photos.length, onClose, onNav]);
+
+  const navBtn: React.CSSProperties = {
+    position: 'absolute', top: '50%', transform: 'translateY(-50%)',
+    width: '44px', height: '44px', borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'rgba(24,24,24,0.75)', border: '1px solid #333', color: '#e5e7eb', cursor: 'pointer',
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      onClick={onClose}
+      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) (dx > 0 ? prev : next)();
+        setTouchX(null);
+      }}
+      style={{
+        position: 'fixed', inset: 0, zIndex: 110,
+        background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(6px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px',
+      }}
+    >
+      <motion.img
+        key={photos[index]}
+        src={photos[index]}
+        alt={`Hiking photo ${index + 1}`}
+        initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.2 }}
+        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+        style={{ maxWidth: '100%', maxHeight: '86vh', borderRadius: '14px', objectFit: 'contain', boxShadow: '0 24px 80px rgba(0,0,0,0.7)' }}
+      />
+      <button onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label="Close"
+        style={{ ...navBtn, top: '20px', right: '20px', transform: 'none', width: '38px', height: '38px', borderRadius: '10px' }}>
+        <X style={{ width: '18px', height: '18px' }} />
+      </button>
+      {photos.length > 1 && (
+        <>
+          <button onClick={(e) => { e.stopPropagation(); prev(); }} aria-label="Previous" style={{ ...navBtn, left: '14px' }}>
+            <ChevronLeft style={{ width: '22px', height: '22px' }} />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); next(); }} aria-label="Next" style={{ ...navBtn, right: '14px' }}>
+            <ChevronRight style={{ width: '22px', height: '22px' }} />
+          </button>
+        </>
+      )}
+      <div style={{ position: 'absolute', bottom: '18px', left: 0, right: 0, textAlign: 'center', fontSize: '12px', color: '#9ca3af' }}>
+        {index + 1} / {photos.length}
+      </div>
+    </motion.div>
+  );
+}
+
+function LinkBtn({ href, children, accent = false }: { href: string; children: React.ReactNode; accent?: boolean }) {
+  return (
+    <motion.a
+      href={href} target="_blank" rel="noopener noreferrer"
+      whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: '7px',
+        padding: '8px 14px', borderRadius: '9px', fontSize: '13px', fontWeight: 600, textDecoration: 'none',
+        background: accent ? 'rgba(245,158,11,0.12)' : '#1e1e1e',
+        border: accent ? '1px solid rgba(245,158,11,0.3)' : '1px solid #2a2a2a',
+        color: accent ? '#f0c070' : '#d1d5db',
+      }}
+    >
+      {children}
+    </motion.a>
+  );
+}
 
 function useCountUp(target: number, duration: number, active: boolean) {
   const [count, setCount] = useState(0);
@@ -243,6 +366,7 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [statsActive, setStatsActive] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
   const [lang, setLang] = useState<Lang>(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (fromUrl === 'en' || fromUrl === 'ru' || fromUrl === 'uz') return fromUrl;
@@ -303,7 +427,7 @@ export default function App() {
     { name: 'INVAN MOBILE', tech: ['Flutter', 'REST API', 'Provider', 'WebSocket', 'Charts'], img: invanImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=invan2.in2.uz', appStoreUrl: 'https://apps.apple.com/uz/app/invan-mobile/id6749793383' },
     { name: 'SAJDA MOBILE', tech: ['Flutter', 'Geolocation', 'Local Notifications', 'Maps', 'REST API'], img: sajdaImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=uz.ayyubxon.sajda_app', appStoreUrl: 'https://apps.apple.com/uz/app/sajda-mobile/id6754518453' },
     { name: 'STROY BAZA N1', tech: ['Flutter', 'REST API', 'BLoC'], img: stroybazaImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.gold_house', appStoreUrl: 'https://apps.apple.com/uz/app/stroy-baza-n1/id6754191756' },
-    { name: 'CARINFOPRO', tech: ['Flutter', 'QR Scanner', 'Geolocation', 'REST API', 'Firebase'], img: carinfoproImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.carinfopro', appStoreUrl: 'https://apps.apple.com/uz/app/carinfopro/id6759032034' },
+    { name: 'CARINFOPRO', isFounder: true, tech: ['Flutter', 'Django', 'WebSocket', 'QR Scanner', 'Geolocation', 'Firebase'], img: carinfoproImg, webUrl: 'https://carinfopro.uz', googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.carinfopro', appStoreUrl: 'https://apps.apple.com/uz/app/carinfopro/id6759032034' },
     { name: 'DICTIONARY EVEREST', tech: ['Flutter', 'SQLite', 'Offline'], img: dictionaryImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=com.dic.randomic' },
     { name: 'TIC TAC TOE INFINITY', tech: ['Flutter', 'Game Logic', 'AI Opponent'], img: tictactoeImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=uz.sajdaapp', appStoreUrl: 'https://apps.apple.com/uz/app/tic-tac-toe-infinity/id6754776498' },
     { name: 'VOCAB MASTER', tech: ['Flutter', 'Hive', 'Spaced Repetition'], img: vocabmasterImg, googlePlayUrl: 'https://play.google.com/store/apps/details?id=uz.vocab_master' },
@@ -312,7 +436,6 @@ export default function App() {
 
   const contactLinks = [
     { href: 'mailto:ayubxonahmadjonov43@gmail.com', Icon: Mail, label: 'Email', value: 'ayubxonahmadjonov43@gmail.com', color: '#f97316' },
-    { href: 'tel:[removed]', Icon: Phone, label: 'Phone', value: '[removed]', color: '#22c55e' },
     { href: 'https://t.me/ayyubxon_akhmadjonov', Icon: MessageCircle, label: 'Telegram', value: '@ayyubxon_akhmadjonov', color: '#38bdf8' },
     { href: 'https://www.linkedin.com/in/ayyubxon-ahmadjonov', Icon: Linkedin, label: 'LinkedIn', value: 'linkedin.com/in/ayyubxon-ahmadjonov', color: '#60a5fa' },
     { href: 'https://github.com/ayyubxonahmadjonov', Icon: Github, label: 'GitHub', value: 'github.com/ayyubxonahmadjonov', color: '#d1d5db' },
@@ -429,8 +552,6 @@ export default function App() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
             {([
               { Icon: Mail, label: t.info.email, value: 'ayubxonahmadjonov43@gmail.com', copyKey: 'email' },
-              { Icon: Phone, label: t.info.phone, value: '[removed]', copyKey: 'phone' },
-              { Icon: Calendar, label: t.info.birthday, value: t.birthdayValue, copyKey: null },
               { Icon: MapPin, label: t.info.location, value: t.locationValue, copyKey: null },
             ] as { Icon: React.ElementType; label: string; value: string; copyKey: string | null }[]).map(({ Icon, label, value, copyKey }) => (
               <div key={label} style={{
@@ -543,6 +664,8 @@ export default function App() {
           transition={{ duration: 0.45, delay: 0.1 }}
           style={{
             flex: 1,
+            width: isMobile ? '100%' : undefined,
+            minWidth: 0,
             backgroundColor: '#181818',
             borderRadius: '20px',
             border: '1px solid #242424',
@@ -553,15 +676,15 @@ export default function App() {
           }}
         >
           {/* ── Nav tabs ── */}
-          <nav style={{ borderBottom: '1px solid #202020', padding: isMobile ? '0 16px' : '0 32px', flexShrink: 0, overflowX: 'auto' }}>
+          <nav style={{ borderBottom: '1px solid #202020', padding: isMobile ? '0 8px' : '0 32px', flexShrink: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
             <div style={{ display: 'flex', gap: isMobile ? '4px' : '28px', minWidth: 'max-content' }}>
-              {(['about', 'resume', 'portfolio', 'contact'] as TabType[]).map((tab) => (
+              {(['about', 'resume', 'portfolio', 'travel', 'contact'] as TabType[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   style={{
                     position: 'relative',
-                    padding: isMobile ? '14px 12px 12px' : '20px 4px 18px',
+                    padding: isMobile ? '14px 10px 12px' : '20px 4px 18px',
                     fontSize: isMobile ? '13px' : '15px',
                     fontWeight: 500,
                     color: activeTab === tab ? ACCENT : '#6b7280',
@@ -621,6 +744,83 @@ export default function App() {
                         <StatCard value={40} suffix="K+" label={t.stats.downloads} active={statsActive} />
                         <StatCard value={9} suffix="" label={t.stats.projects} active={statsActive} />
                       </div>
+                    </section>
+
+                    {/* My Startup — CarInfo Pro */}
+                    <section>
+                      <h2 style={{ fontSize: isMobile ? '22px' : '26px', fontWeight: 700, color: '#fff', marginBottom: '18px', fontFamily: "'DM Sans', sans-serif" }}>
+                        {t.founder.section}
+                      </h2>
+                      <div style={{
+                        background: 'linear-gradient(135deg, rgba(245,158,11,0.09), rgba(168,85,247,0.05))',
+                        border: '1px solid rgba(245,158,11,0.22)', borderRadius: '16px',
+                        padding: isMobile ? '18px' : '26px',
+                      }}>
+                        <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '16px' }}>
+                          <img src={carinfoproImg} alt="CarInfo Pro"
+                            style={{ width: isMobile ? '56px' : '64px', height: isMobile ? '56px' : '64px', borderRadius: '14px', objectFit: 'cover', border: '1px solid #2e2e2e', flexShrink: 0 }} />
+                          <div>
+                            <h3 style={{ fontSize: isMobile ? '18px' : '21px', fontWeight: 800, color: '#fff', fontFamily: "'DM Sans', sans-serif", lineHeight: 1.2 }}>CarInfo Pro</h3>
+                            <span style={{ display: 'inline-block', marginTop: '6px', fontSize: '11px', fontWeight: 700, color: '#f0c070', letterSpacing: '0.05em', padding: '3px 10px', borderRadius: '6px', background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.28)' }}>
+                              {t.founder.badge}
+                            </span>
+                          </div>
+                        </div>
+                        <p style={{ color: '#d1d5db', lineHeight: 1.8, fontSize: isMobile ? '14px' : '15px', marginBottom: '16px' }}>{t.founder.desc}</p>
+                        <ul style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '8px 18px', marginBottom: '20px', listStyle: 'none' }}>
+                          {t.founder.points.map((p) => (
+                            <li key={p} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '13px', color: '#e5e7eb', lineHeight: 1.5 }}>
+                              <Check style={{ width: '15px', height: '15px', color: ACCENT, flexShrink: 0, marginTop: '2px' }} />
+                              <span>{p}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          <LinkBtn href="https://carinfopro.uz" accent>
+                            <Globe style={{ width: '14px', height: '14px' }} /> carinfopro.uz
+                          </LinkBtn>
+                          <LinkBtn href="https://www.instagram.com/carinfopro/">
+                            <Instagram style={{ width: '14px', height: '14px' }} /> @carinfopro
+                          </LinkBtn>
+                          <StoreBtn href="https://play.google.com/store/apps/details?id=com.carinfopro" type="play" />
+                          <StoreBtn href="https://apps.apple.com/uz/app/carinfopro/id6759032034" type="apple" />
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Beyond Code — mountains teaser */}
+                    <section>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
+                        <h2 style={{ fontSize: isMobile ? '22px' : '26px', fontWeight: 700, color: '#fff', fontFamily: "'DM Sans', sans-serif", display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <Mountain style={{ width: isMobile ? '20px' : '24px', height: isMobile ? '20px' : '24px', color: ACCENT }} />
+                          {t.travel.teaserTitle}
+                        </h2>
+                        {travelPhotos.length > 0 && (
+                          <motion.button
+                            onClick={() => setActiveTab('travel')}
+                            whileHover={{ x: 3 }} whileTap={{ scale: 0.97 }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', color: ACCENT, fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif" }}
+                          >
+                            {t.travel.seeAll} <ArrowRight style={{ width: '15px', height: '15px' }} />
+                          </motion.button>
+                        )}
+                      </div>
+                      <p style={{ color: '#d1d5db', lineHeight: 1.8, fontSize: isMobile ? '14px' : '15px', marginBottom: '16px' }}>{t.travel.text}</p>
+                      {travelPhotos.length > 0 && (
+                        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: isMobile ? '8px' : '12px' }}>
+                          {travelPhotos.slice(0, 4).map((src, i) => (
+                            <motion.button
+                              key={src}
+                              onClick={() => setPhotoIndex(i)}
+                              whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}
+                              aria-label={`Photo ${i + 1}`}
+                              style={{ padding: 0, border: '1px solid #252525', borderRadius: '12px', overflow: 'hidden', cursor: 'zoom-in', aspectRatio: '3 / 4', background: '#1e1e1e' }}
+                            >
+                              <img src={src} alt={`Hiking photo ${i + 1}`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                            </motion.button>
+                          ))}
+                        </div>
+                      )}
                     </section>
 
                     {/* What I'm Doing */}
@@ -834,6 +1034,11 @@ export default function App() {
                               }
                             </div>
                             <h3 style={{ fontSize: isMobile ? '11px' : '13px', fontWeight: 700, color: '#fff', marginBottom: '6px', lineHeight: 1.3 }}>{project.name}</h3>
+                            {project.isFounder && (
+                              <span style={{ alignSelf: 'flex-start', fontSize: '10px', fontWeight: 700, color: '#f0c070', letterSpacing: '0.05em', padding: '2px 8px', borderRadius: '5px', background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.28)', marginBottom: '8px' }}>
+                                {t.founder.badge}
+                              </span>
+                            )}
                             <p style={{
                               fontSize: isMobile ? '10px' : '12px', color: '#9ca3af', lineHeight: 1.55, marginBottom: '10px', flex: 1,
                               display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
@@ -860,7 +1065,7 @@ export default function App() {
                                 }}
                               >
                                 <Globe style={{ width: '13px', height: '13px', flexShrink: 0 }} />
-                                invan.uz
+                                {new URL(project.webUrl).hostname.replace(/^www\./, '')}
                               </motion.a>
                             )}
                             {project.isInternal && !project.webUrl && (
@@ -872,6 +1077,46 @@ export default function App() {
                           </div>
                         </motion.div>
                       ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ══ TRAVEL ══ */}
+                {activeTab === 'travel' && (
+                  <div>
+                    <h2 style={{ fontSize: isMobile ? '24px' : '30px', fontWeight: 800, color: '#fff', marginBottom: '10px', fontFamily: "'DM Sans', sans-serif" }}>
+                      {t.travel.title}
+                    </h2>
+                    <div style={{ height: '3px', width: '48px', background: `linear-gradient(to right, ${ACCENT}, #ef4444)`, borderRadius: '2px', marginBottom: '18px' }} />
+                    <p style={{ color: '#d1d5db', lineHeight: 1.85, fontSize: isMobile ? '14px' : '15px', marginBottom: '24px' }}>
+                      {t.travel.text}
+                    </p>
+
+                    <p style={{ fontSize: '11px', color: '#6b7280', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '11px' }}>
+                      {t.travel.placesTitle}
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '28px' }}>
+                      {PLACES.map((place) => (
+                        <span key={place} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', fontSize: '13px', fontWeight: 500, color: '#e5e7eb', backgroundColor: '#1e1e1e', border: '1px solid #2a2a2a' }}>
+                          <MapPin style={{ width: '13px', height: '13px', color: ACCENT }} />
+                          {place}
+                        </span>
+                      ))}
+                    </div>
+
+                    {travelPhotos.length > 0 && (
+                      <>
+                        <h3 style={{ fontSize: isMobile ? '18px' : '20px', fontWeight: 700, color: '#fff', marginBottom: '14px', fontFamily: "'DM Sans', sans-serif" }}>
+                          {t.travel.galleryTitle}
+                        </h3>
+                        <PhotoGrid photos={travelPhotos} isMobile={isMobile} onOpen={setPhotoIndex} />
+                      </>
+                    )}
+
+                    <div style={{ marginTop: '20px' }}>
+                      <LinkBtn href="https://www.instagram.com/ayyubxon_akhmadjonov/" accent>
+                        <Instagram style={{ width: '15px', height: '15px' }} /> {t.travel.follow}
+                      </LinkBtn>
                     </div>
                   </div>
                 )}
@@ -980,6 +1225,17 @@ export default function App() {
             onClose={() => setSelectedProject(null)}
             isMobile={isMobile}
             labels={t.modal}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {photoIndex !== null && travelPhotos.length > 0 && (
+          <Lightbox
+            photos={travelPhotos}
+            index={photoIndex}
+            onClose={() => setPhotoIndex(null)}
+            onNav={setPhotoIndex}
           />
         )}
       </AnimatePresence>
