@@ -4,7 +4,7 @@ import {
   Mail, MapPin, Briefcase, GraduationCap,
   Code2, MessageCircle, Linkedin, Instagram, Github,
   CreditCard, Rocket, Smartphone, Download, Copy, Check, Globe, X,
-  Mountain, ChevronLeft, ChevronRight, ArrowRight,
+  Mountain, ChevronLeft, ChevronRight, ArrowRight, Trophy,
 } from 'lucide-react';
 import profileImage from "../assets/profile_image.jpg";
 import tiinImg from "../assets/tiin.png";
@@ -30,7 +30,91 @@ const travelPhotos: string[] = Object.entries(
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, url]) => url);
 
-const PLACES = ['Revash · 3227 m', 'Okhotnichiy · 3099 m', 'Lashkarak', 'Katta Chimyon', 'Kichik Chimyon', 'Amirsoy', "So'qoq", 'Ispay'];
+// Places I've hiked — one per Instagram highlight; the photo is the best frame from that highlight (src/assets/places/<img>.jpg)
+const placeImages: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob('../assets/places/*.jpg', { eager: true, import: 'default' }) as Record<string, string>,
+  ).map(([path, url]) => [path.split('/').pop()!.replace(/\.jpg$/, ''), url]),
+);
+
+type PlaceKind = 'peak' | 'waterfall' | 'lake' | 'forest' | 'gorge' | 'hike';
+type Place = { img: string; name: Record<Lang, string>; kind: PlaceKind; sub?: Record<Lang, string>; record?: boolean };
+
+const same = (s: string): Record<Lang, string> => ({ en: s, ru: s, uz: s });
+const meters = (n: string, prefix?: Record<Lang, string>): Record<Lang, string> => ({
+  en: `${prefix ? prefix.en + ' · ' : ''}${n} m`,
+  ru: `${prefix ? prefix.ru + ' · ' : ''}${n} м`,
+  uz: `${prefix ? prefix.uz + ' · ' : ''}${n} m`,
+});
+
+const PLACES: Place[] = ([
+  { img: 'karakush', name: { en: 'Karakush', ru: 'Каракуш', uz: 'Qoraqush' }, kind: 'peak', sub: meters('3864'), record: true },
+  { img: 'katta-chimyon', name: { en: 'Big Chimgan', ru: 'Большой Чимган', uz: 'Katta Chimyon' }, kind: 'peak', sub: meters('3309') },
+  { img: 'revash', name: { en: 'Revash', ru: 'Реваш', uz: 'Revash' }, kind: 'peak', sub: meters('3227') },
+  { img: 'okhotnichiy', name: { en: 'Okhotnichiy', ru: 'Охотничий', uz: 'Oxotnichiy' }, kind: 'peak', sub: meters('3099') },
+  { img: 'soqoq', name: { en: "So'qoq", ru: 'Сукок', uz: "So'qoq" }, kind: 'hike', sub: meters('2025', { en: 'Shakhkurgan', ru: 'Шахкурган', uz: 'Shaxkurgan' }) },
+  { img: 'kichik-chimyon', name: { en: 'Small Chimgan', ru: 'Малый Чимган', uz: 'Kichik Chimyon' }, kind: 'peak' },
+  { img: 'lashkerek', name: { en: 'Lashkerek', ru: 'Лашкерек', uz: 'Lashkerek' }, kind: 'forest' },
+  { img: 'syurenota', name: { en: 'Syurenota', ru: 'Сюренота', uz: 'Syurenota' }, kind: 'hike' },
+  { img: 'ispay', name: { en: 'Ispay', ru: 'Испай', uz: 'Ispay' }, kind: 'waterfall' },
+  { img: 'opibar', name: same('Opibar'), kind: 'waterfall' },
+  { img: 'paltao', name: { en: 'Paltao', ru: 'Палтау', uz: 'Paltao' }, kind: 'waterfall' },
+  { img: 'nevich', name: { en: 'Nevich', ru: 'Невич', uz: 'Nevich' }, kind: 'gorge' },
+  { img: 'badak', name: { en: 'Badak Lake', ru: 'Озеро Бадак', uz: "Badak ko'li" }, kind: 'lake' },
+  { img: 'nefrit', name: { en: 'Nefrit', ru: 'Нефрит', uz: 'Nefrit' }, kind: 'lake' },
+] as Place[]).filter(p => !!placeImages[p.img]);
+
+function PlaceGrid({ lang, isMobile, onOpen }: { lang: Lang; isMobile: boolean; onOpen: (i: number) => void }) {
+  const t = translations[lang].travel;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: isMobile ? '8px' : '12px' }}>
+      <style>{'.place-card img{transition:transform .5s ease}.place-card:hover img{transform:scale(1.06)}.place-card:hover{border-color:rgba(245,158,11,.45)!important}'}</style>
+      {PLACES.map((p, i) => (
+        <button
+          key={p.img}
+          onClick={() => onOpen(i)}
+          aria-label={p.name[lang]}
+          className="place-card"
+          style={{
+            position: 'relative', display: 'block', width: '100%', aspectRatio: '3 / 4', padding: 0,
+            border: '1px solid #252525', borderRadius: '14px', overflow: 'hidden',
+            background: '#1e1e1e', cursor: 'zoom-in', textAlign: 'left',
+          }}
+        >
+          <img src={placeImages[p.img]} alt={p.name[lang]} loading="lazy"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 38%, rgba(0,0,0,0) 60%)' }} />
+          <span style={{
+            position: 'absolute', top: '8px', left: '8px', padding: '3px 8px', borderRadius: '999px',
+            fontSize: '10px', fontWeight: 700, letterSpacing: '0.03em', color: '#fff',
+            background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.15)',
+          }}>
+            {t.kinds[p.kind]}
+          </span>
+          {p.record && (
+            <span title={t.record} style={{
+              position: 'absolute', top: '8px', right: '8px', display: 'inline-flex', alignItems: 'center', gap: '4px',
+              padding: '3px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: 700, color: '#1a1a1a', background: ACCENT,
+            }}>
+              <Trophy style={{ width: '11px', height: '11px' }} /> {isMobile ? '' : t.record}
+            </span>
+          )}
+          <div style={{ position: 'absolute', left: '10px', right: '10px', bottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#fff', fontWeight: 700, fontSize: isMobile ? '13px' : '14px', lineHeight: 1.25 }}>
+              <MapPin style={{ width: '13px', height: '13px', color: ACCENT, flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name[lang]}</span>
+            </div>
+            {p.sub && (
+              <div style={{ marginTop: '3px', marginLeft: '18px', fontSize: '11px', fontWeight: 600, color: '#fcd34d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {p.sub[lang]}
+              </div>
+            )}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function PhotoGrid({ photos, isMobile, onOpen }: { photos: string[]; isMobile: boolean; onOpen: (i: number) => void }) {
   const gap = isMobile ? 8 : 12;
@@ -57,7 +141,7 @@ function PhotoGrid({ photos, isMobile, onOpen }: { photos: string[]; isMobile: b
   );
 }
 
-function Lightbox({ photos, index, onClose, onNav }: { photos: string[]; index: number; onClose: () => void; onNav: (i: number) => void }) {
+function Lightbox({ photos, index, onClose, onNav, captions }: { photos: string[]; index: number; onClose: () => void; onNav: (i: number) => void; captions?: string[] }) {
   const [touchX, setTouchX] = useState<number | null>(null);
   const prev = () => onNav((index - 1 + photos.length) % photos.length);
   const next = () => onNav((index + 1) % photos.length);
@@ -100,7 +184,7 @@ function Lightbox({ photos, index, onClose, onNav }: { photos: string[]; index: 
       <motion.img
         key={photos[index]}
         src={photos[index]}
-        alt={`Hiking photo ${index + 1}`}
+        alt={captions?.[index] ?? `Hiking photo ${index + 1}`}
         initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
@@ -121,6 +205,9 @@ function Lightbox({ photos, index, onClose, onNav }: { photos: string[]; index: 
         </>
       )}
       <div style={{ position: 'absolute', bottom: '18px', left: 0, right: 0, textAlign: 'center', fontSize: '12px', color: '#9ca3af' }}>
+        {captions?.[index] && (
+          <div style={{ fontSize: '15px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>{captions[index]}</div>
+        )}
         {index + 1} / {photos.length}
       </div>
     </motion.div>
@@ -367,6 +454,7 @@ export default function App() {
   const [statsActive, setStatsActive] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [placeIndex, setPlaceIndex] = useState<number | null>(null);
   const [lang, setLang] = useState<Lang>(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (fromUrl === 'en' || fromUrl === 'ru' || fromUrl === 'uz') return fromUrl;
@@ -1092,16 +1180,14 @@ export default function App() {
                       {t.travel.text}
                     </p>
 
-                    <p style={{ fontSize: '11px', color: '#6b7280', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '11px' }}>
+                    <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: isMobile ? '18px' : '20px', fontWeight: 700, color: '#fff', marginBottom: '14px', fontFamily: "'DM Sans', sans-serif" }}>
                       {t.travel.placesTitle}
-                    </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '28px' }}>
-                      {PLACES.map((place) => (
-                        <span key={place} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', fontSize: '13px', fontWeight: 500, color: '#e5e7eb', backgroundColor: '#1e1e1e', border: '1px solid #2a2a2a' }}>
-                          <MapPin style={{ width: '13px', height: '13px', color: ACCENT }} />
-                          {place}
-                        </span>
-                      ))}
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: ACCENT, padding: '2px 9px', borderRadius: '999px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)' }}>
+                        {PLACES.length}
+                      </span>
+                    </h3>
+                    <div style={{ marginBottom: '30px' }}>
+                      <PlaceGrid lang={lang} isMobile={isMobile} onOpen={setPlaceIndex} />
                     </div>
 
                     {travelPhotos.length > 0 && (
@@ -1236,6 +1322,18 @@ export default function App() {
             index={photoIndex}
             onClose={() => setPhotoIndex(null)}
             onNav={setPhotoIndex}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {placeIndex !== null && PLACES.length > 0 && (
+          <Lightbox
+            photos={PLACES.map(p => placeImages[p.img])}
+            captions={PLACES.map(p => p.name[lang] + (p.sub ? ' · ' + p.sub[lang] : ''))}
+            index={placeIndex}
+            onClose={() => setPlaceIndex(null)}
+            onNav={setPlaceIndex}
           />
         )}
       </AnimatePresence>

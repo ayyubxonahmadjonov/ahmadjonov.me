@@ -21,7 +21,11 @@ export interface Translation {
   copy: string;
   about: { title: string; intro: string };
   founder: { section: string; badge: string; desc: string; points: string[]; website: string };
-  travel: { title: string; teaserTitle: string; text: string; placesTitle: string; galleryTitle: string; seeAll: string; follow: string };
+  travel: {
+    title: string; teaserTitle: string; text: string; placesTitle: string; galleryTitle: string; seeAll: string; follow: string;
+    record: string;
+    kinds: { peak: string; waterfall: string; lake: string; forest: string; gorge: string; hike: string };
+  };
   stats: { years: string; apps: string; downloads: string; projects: string };
   doing: { title: string; cards: CardText[] };
   techStackTitle: string;
@@ -62,6 +66,8 @@ export const translations: Record<Lang, Translation> = {
       galleryTitle: 'From the trail',
       seeAll: 'See all photos',
       follow: 'Follow my trips',
+      record: 'Personal record',
+      kinds: { peak: 'Peak', waterfall: 'Waterfall', lake: 'Lake', forest: 'Forest', gorge: 'Gorge', hike: 'Hike' },
     },
     stats: { years: 'Years Exp.', apps: 'Apps Published', downloads: 'Downloads', projects: 'Projects' },
     doing: {
@@ -155,6 +161,8 @@ export const translations: Record<Lang, Translation> = {
       galleryTitle: 'С тропы',
       seeAll: 'Все фото',
       follow: 'Мои походы в Instagram',
+      record: 'Личный рекорд',
+      kinds: { peak: 'Вершина', waterfall: 'Водопад', lake: 'Озеро', forest: 'Лес', gorge: 'Ущелье', hike: 'Поход' },
     },
     stats: { years: 'Лет опыта', apps: 'Приложений', downloads: 'Загрузок', projects: 'Проектов' },
     doing: {
@@ -248,6 +256,8 @@ export const translations: Record<Lang, Translation> = {
       galleryTitle: 'Safarlardan lavhalar',
       seeAll: 'Barcha rasmlar',
       follow: 'Safarlarimni kuzating',
+      record: 'Shaxsiy rekord',
+      kinds: { peak: "Cho'qqi", waterfall: 'Sharshara', lake: "Ko'l", forest: "O'rmon", gorge: 'Dara', hike: 'Piyoda yurish' },
     },
     stats: { years: 'Yil tajriba', apps: 'Ilovalar', downloads: 'Yuklab olishlar', projects: 'Loyihalar' },
     doing: {
